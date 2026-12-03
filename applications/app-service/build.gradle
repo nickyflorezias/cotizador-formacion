@@ -1,0 +1,13 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation project(':usecase')
+    implementation project(':model')
+    implementation project(':entry-points')
+    implementation project(':datalocal-adapter')
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}
