@@ -9,6 +9,7 @@ import com.nicky.model.vehiculo.Vehiculo;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Function;
 
 public class CotizarVehiculoUseCase {
@@ -23,10 +24,12 @@ public class CotizarVehiculoUseCase {
     }
 
     public Resultado<Cotizacion> ejecutar(Cliente cliente, Vehiculo vehiculo, LocalDate fecha) {
+        if (cotizacionPort.buscarPorPlacaVehiculo(vehiculo.placa()).isPresent()) {
+            return Resultado.error(List.of("Ya existe una cotización para la placa " + vehiculo.placa()));
+        }
+
         BigDecimal primaBase = vehiculo.valorComercial().multiply(TASA_BASE);
         Cotizacion inicial = Cotizacion.inicial(cliente, vehiculo, fecha, primaBase);
-
-        validarteCotizacionAnteriorVehiculo(vehiculo.placa());
 
         return switch (ValidadorCotizacion.validar(inicial)) {
             case Resultado.Ok<Cotizacion>(var cotizacion) -> {
@@ -36,12 +39,5 @@ public class CotizarVehiculoUseCase {
 
             case Resultado.Error<Cotizacion>(var motivos) -> new Resultado.Error<>(motivos);
         };
-    }
-
-    private void validarteCotizacionAnteriorVehiculo(String placa) {
-        this.cotizacionPort.buscarPorPlacaVehiculo(placa)
-                .ifPresent(cotizacion -> {
-                    throw new IllegalArgumentException("Ya existe una cotización para el vehículo con placa: " + placa);
-                });
     }
 }

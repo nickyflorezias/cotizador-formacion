@@ -22,10 +22,18 @@ public record Cotizacion(
         List<AjustePrima> ajustes,
         Ramo ramo
 ) {
+
+    private static final BigDecimal LIMITE_BAJA =
+            BigDecimal.valueOf(1_000_000);
+
+    private static final BigDecimal LIMITE_MEDIA =
+            BigDecimal.valueOf(3_000_000);
+
     public Cotizacion {
         cliente = obligatorio(cliente, "cliente");
         vehiculo = obligatorio(vehiculo, "vehiculo");
         fecha = obligatorio(fecha, "fecha");
+        ramo = obligatorio(ramo, "ramo");
         primaBase = Dinero.redondear(positivo(primaBase, "primaBase"));
 
         ajustes = List.copyOf(obligatorio(ajustes, "ajustes"));
@@ -61,11 +69,11 @@ public record Cotizacion(
     public RangoPrima obtenerRangoPrima() {
         BigDecimal primaTotal = obtenerPrimaTotal();
 
-        if (primaTotal.compareTo(BigDecimal.valueOf(1_000_000)) <= 0) {
+        if (primaTotal.compareTo(LIMITE_BAJA) <= 0) {
             return RangoPrima.BAJA;
         }
 
-        if (primaTotal.compareTo(BigDecimal.valueOf(3_000_000)) <= 0) {
+        if (primaTotal.compareTo(LIMITE_MEDIA) <= 0) {
             return RangoPrima.MEDIA;
         }
 

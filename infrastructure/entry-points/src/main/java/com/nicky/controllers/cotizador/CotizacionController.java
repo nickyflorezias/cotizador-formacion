@@ -7,7 +7,6 @@ import com.nicky.model.validacion.Resultado;
 import com.nicky.model.vehiculo.Vehiculo;
 import com.nicky.usecase.cotizador.CotizarVehiculoUseCase;
 import com.nicky.usecase.cotizador.ObtenerReporteCotizacionesUseCase;
-import com.nicky.usecase.cotizador.TipoReporte;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

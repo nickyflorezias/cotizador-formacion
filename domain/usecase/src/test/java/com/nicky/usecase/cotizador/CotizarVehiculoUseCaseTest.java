@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -56,7 +57,7 @@ class CotizarVehiculoUseCaseTest {
     }
 
     @Test
-    void debeLanzarExceptionCuandoYaExisteCotizacionParaLaPlaca() {
+    void debeDevolverErrorCuandoYaExisteCotizacionParaLaPlaca() {
         Cliente cliente = Ejemplos.clienteDeEdad(30);
         Vehiculo vehiculo = Ejemplos.vehiculoNoBlindado(2022, "6000000");
 
@@ -65,17 +66,16 @@ class CotizarVehiculoUseCaseTest {
         when(cotizacionPort.buscarPorPlacaVehiculo("ABC123"))
                 .thenReturn(Optional.of(existente));
 
-        IllegalArgumentException exception =
-                assertThrows(
-                        IllegalArgumentException.class,
-                        () -> useCase.ejecutar(cliente, vehiculo, LocalDate.now())
-                );
+        Resultado<Cotizacion> resultado = useCase.ejecutar(cliente, vehiculo, LocalDate.now());
+
+        assertInstanceOf(Resultado.Error.class, resultado);
+        Resultado.Error<Cotizacion> error =
+                (Resultado.Error<Cotizacion>) resultado;
 
         assertEquals(
-                "Ya existe una cotización para el vehículo con placa: ABC123",
-                exception.getMessage()
+                List.of("Ya existe una cotización para la placa ABC123"),
+                error.motivos()
         );
-
         verify(cotizacionPort, never()).guardar(any());
     }
 
