@@ -6,12 +6,14 @@ import com.nicky.model.cotizacion.Cotizacion;
 import com.nicky.model.validacion.Resultado;
 import com.nicky.model.vehiculo.Vehiculo;
 import com.nicky.usecase.Ejemplos;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -30,8 +32,16 @@ class CotizarVehiculoUseCaseTest {
     @Mock
     private Function<Cotizacion, Cotizacion> motorRecargos;
 
-    @InjectMocks
     private CotizarVehiculoUseCase useCase;
+
+    @BeforeEach
+    void setUp() {
+        useCase = new CotizarVehiculoUseCase(
+                motorRecargos,
+                cotizacionPort,
+                new BigDecimal("0.03")
+        );
+    }
 
     @Test
     void debeCrearCotizacionCuandoLosDatosSonValidos() {

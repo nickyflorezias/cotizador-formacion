@@ -13,31 +13,32 @@ import java.util.List;
 import java.util.function.Function;
 
 public class CotizarVehiculoUseCase {
-    static final BigDecimal TASA_BASE = new BigDecimal("0.3");
-
     private final Function<Cotizacion, Cotizacion> motorRecargos;
     private final CotizacionPort cotizacionPort;
+    private final BigDecimal tasaBase;
 
-    public CotizarVehiculoUseCase(Function<Cotizacion, Cotizacion> motorRecargos, CotizacionPort cotizacionPort) {
+    public CotizarVehiculoUseCase(Function<Cotizacion, Cotizacion> motorRecargos, CotizacionPort cotizacionPort, BigDecimal tasaBase) {
         this.motorRecargos = motorRecargos;
         this.cotizacionPort = cotizacionPort;
+        this.tasaBase = tasaBase;
     }
 
     public Resultado<Cotizacion> ejecutar(Cliente cliente, Vehiculo vehiculo, LocalDate fecha) {
-        if (cotizacionPort.buscarPorPlacaVehiculo(vehiculo.placa()).isPresent()) {
-            return Resultado.error(List.of("Ya existe una cotización para la placa " + vehiculo.placa()));
-        }
-
-        BigDecimal primaBase = vehiculo.valorComercial().multiply(TASA_BASE);
+        BigDecimal primaBase = vehiculo.valorComercial().multiply(tasaBase);
         Cotizacion inicial = Cotizacion.inicial(cliente, vehiculo, fecha, primaBase);
 
-        return switch (ValidadorCotizacion.validar(inicial)) {
-            case Resultado.Ok<Cotizacion>(var cotizacion) -> {
-                Cotizacion cotizacionResultado = this.cotizacionPort.guardar(motorRecargos.apply(cotizacion));
-                yield new Resultado.Ok<>(cotizacionResultado);
-            }
+        return validarNoExisteCotizacion(vehiculo)
+                .flatMap(ignored ->
+                        ValidadorCotizacion.validar(inicial)
+                                .map(motorRecargos)
+                                .map(cotizacionPort::guardar)
+                );
+    }
 
-            case Resultado.Error<Cotizacion>(var motivos) -> new Resultado.Error<>(motivos);
-        };
+    private Resultado<Vehiculo> validarNoExisteCotizacion(Vehiculo vehiculo) {
+        return cotizacionPort.buscarPorPlacaVehiculo(vehiculo.placa()).isPresent()
+                ? Resultado.error(List.of(
+                "Ya existe una cotización para la placa " + vehiculo.placa()))
+                : Resultado.ok(vehiculo);
     }
 }

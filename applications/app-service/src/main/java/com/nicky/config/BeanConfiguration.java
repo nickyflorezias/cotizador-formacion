@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public CotizarVehiculoUseCase cotizarVehiculoUseCase() {
-        return new CotizarVehiculoUseCase(MotorRecargos.estandar(), new CotizacionAdapter());
+    public CotizarVehiculoUseCase cotizarVehiculoUseCase(CotizadorProperties properties) {
+        return new CotizarVehiculoUseCase(MotorRecargos.estandar(), new CotizacionAdapter(), properties.tasaBase());
     }
 
     @Bean
