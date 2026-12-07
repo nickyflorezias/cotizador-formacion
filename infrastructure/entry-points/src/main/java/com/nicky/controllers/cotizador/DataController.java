@@ -8,6 +8,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class DataController {
+    private DataController() {
+    }
+
     public static List<Cliente> clientes = List.of(new Cliente(
             "1013456988",
             "Nicky Florez",

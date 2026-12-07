@@ -31,7 +31,7 @@ public class CotizarVehiculoUseCase {
         return validarNoExisteCotizacion(vehiculo)
                 .flatMap(vehiculoResultado ->
                         switch (vehiculoResultado) {
-                            case Resultado.Error<Vehiculo> error -> Mono.just(Resultado.error(error.motivos()));
+                            case Resultado.Error<Vehiculo>(var motivos) -> Mono.just(Resultado.error(motivos));
                             case Resultado.Ok<Vehiculo> vehiculoOk -> guardarSiEsValida(inicial);
                         }
                 );
@@ -39,10 +39,10 @@ public class CotizarVehiculoUseCase {
 
     private Mono<Resultado<Cotizacion>> guardarSiEsValida(Cotizacion cotizacion) {
         return switch (ValidadorCotizacion.validar(cotizacion)) {
-            case Resultado.Error<Cotizacion> error -> Mono.just(Resultado.error(error.motivos()));
+            case Resultado.Error<Cotizacion>(var motivos) -> Mono.just(Resultado.error(motivos));
 
-            case Resultado.Ok<Cotizacion> ok -> cotizacionPort.guardar(
-                            motorRecargos.apply(ok.valor()))
+            case Resultado.Ok<Cotizacion>(var valor) -> cotizacionPort.guardar(
+                            motorRecargos.apply(valor))
                     .map(Resultado::ok);
         };
     }
@@ -50,7 +50,7 @@ public class CotizarVehiculoUseCase {
     private Mono<Resultado<Vehiculo>> validarNoExisteCotizacion(Vehiculo vehiculo) {
         return cotizacionPort.buscarPorPlacaVehiculo(vehiculo.placa())
                 .hasElement()
-                .flatMap(existe -> existe
+                .flatMap(existe -> Boolean.TRUE.equals(existe)
                         ? Mono.just(Resultado.error(List.of("Ya existe una cotización para la placa " + vehiculo.placa())))
                         : Mono.just(Resultado.ok(vehiculo))
                 );

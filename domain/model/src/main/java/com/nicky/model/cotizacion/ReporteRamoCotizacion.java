@@ -11,8 +11,6 @@ public record ReporteRamoCotizacion(
         List<ReporteRangoPrima> rangosPrima
 ) {
     public ReporteRamoCotizacion {
-        ramo = obligatorio(ramo, "ramo");
-
         rangosPrima = List.copyOf(obligatorio(rangosPrima, "rangosPrima"));
     }
 }

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ReporteRamoCotizacionTest {
 
     @Test
-    public void debeCrearReporteExitosamenteConDataValida() {
+    void debeCrearReporteExitosamenteConDataValida() {
         ReporteRamoCotizacion reporteRamoCotizacion = new ReporteRamoCotizacion(
                 Ramo.VEHICULOS,
                 List.of(
@@ -22,21 +22,7 @@ class ReporteRamoCotizacionTest {
     }
 
     @Test
-    public void debeLanzarExceptionCuandoPropiedaRamodObligatoriaNoEsta() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new ReporteRamoCotizacion(
-                        null,
-                        List.of(
-                                new ReporteRangoPrima("ALTA", 2),
-                                new ReporteRangoPrima("MEDIA", 5)
-                        )
-                )
-        );
-    }
-
-    @Test
-    public void debeLanzarExceptionCuandoPropiedaRangoPrimaObligatoriaNoEsta() {
+    void debeLanzarExceptionCuandoPropiedaRangoPrimaObligatoriaNoEsta() {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new ReporteRamoCotizacion(

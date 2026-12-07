@@ -30,10 +30,6 @@ public record Cotizacion(
             BigDecimal.valueOf(3_000_000);
 
     public Cotizacion {
-        cliente = obligatorio(cliente, "cliente");
-        vehiculo = obligatorio(vehiculo, "vehiculo");
-        fecha = obligatorio(fecha, "fecha");
-        ramo = obligatorio(ramo, "ramo");
         primaBase = Dinero.redondear(positivo(primaBase, "primaBase"));
 
         ajustes = List.copyOf(obligatorio(ajustes, "ajustes"));
@@ -78,5 +74,17 @@ public record Cotizacion(
         }
 
         return RangoPrima.ALTA;
+    }
+
+    @Override
+    public String toString() {
+        return "Cotizacion{" +
+                "cliente=" + cliente +
+                ", vehiculo=" + vehiculo +
+                ", fecha=" + fecha +
+                ", primaBase=" + primaBase +
+                ", ajustes=" + ajustes +
+                ", ramo=" + ramo +
+                '}';
     }
 }

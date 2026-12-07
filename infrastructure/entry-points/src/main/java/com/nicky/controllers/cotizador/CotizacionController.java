@@ -35,7 +35,7 @@ public class CotizacionController {
     }
 
     @GetMapping("")
-    public ResponseEntity<?> obtenerTodos() {
+    public ResponseEntity<List<Cotizacion>> obtenerTodos() {
         Flux<Cotizacion> cotizacionFlux = this.obtenerCotizacionesUseCase.ejecutar()
                 .log()
                 .take(5);
@@ -47,7 +47,7 @@ public class CotizacionController {
     }
 
     @GetMapping("/reporte")
-    public ResponseEntity<?> obtenerReporte() {
+    public ResponseEntity<List<ReporteRamoCotizacion>> obtenerReporte() {
         Flux<ReporteRamoCotizacion> cotizacionFlux = this.obtenerReporteCotizacionesUseCase.ejecutar();
 
         // Adaptación temporal para Spring MVC.
@@ -57,7 +57,7 @@ public class CotizacionController {
     }
 
     @PostMapping
-    public ResponseEntity<?> execute(@RequestBody CrearCotizacionDto crearCotizacionDto) {
+    public ResponseEntity<Object> execute(@RequestBody CrearCotizacionDto crearCotizacionDto) {
         Cliente cliente = buscarClientePorCedula.apply(crearCotizacionDto.cedula());
         Vehiculo vehiculo = buscarVehiculoPorPlaca.apply(crearCotizacionDto.placa());
 
@@ -67,13 +67,12 @@ public class CotizacionController {
 
         assert cotizacionResultado != null;
         return switch (cotizacionResultado) {
-            case Resultado.Ok<Cotizacion> cotizacionOk ->
-                    ResponseEntity.status(HttpStatus.OK).body(cotizacionOk.valor());
-            case Resultado.Error<Cotizacion> error -> ResponseEntity.status(HttpStatus.CONFLICT).body(error.motivos());
+            case Resultado.Ok<Cotizacion>(var valor) -> ResponseEntity.status(HttpStatus.OK).body(valor);
+            case Resultado.Error<Cotizacion>(var motivos) -> ResponseEntity.status(HttpStatus.CONFLICT).body(motivos);
         };
     }
 
-    private final Function<String, Cliente> buscarClientePorCedula = (cedula) -> DataController.clientes.stream().filter(c -> c.cedula().equals(cedula)).findFirst().orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+    private final Function<String, Cliente> buscarClientePorCedula = cedula -> DataController.clientes.stream().filter(c -> c.cedula().equals(cedula)).findFirst().orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-    private final Function<String, Vehiculo> buscarVehiculoPorPlaca = (placa) -> DataController.vehiculos.stream().filter(v -> v.placa().equals(placa)).findFirst().orElseThrow(() -> new RuntimeException("Vehiculo no encontrado"));
+    private final Function<String, Vehiculo> buscarVehiculoPorPlaca = placa -> DataController.vehiculos.stream().filter(v -> v.placa().equals(placa)).findFirst().orElseThrow(() -> new RuntimeException("Vehiculo no encontrado"));
 }

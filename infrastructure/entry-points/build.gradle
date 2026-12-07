@@ -3,6 +3,8 @@ dependencies {
     implementation project(':model')
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'io.projectreactor:reactor-core'
+    implementation 'ch.qos.logback:logback-classic:1.5.18'
+    implementation 'ch.qos.logback:logback-core:1.5.18'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 }

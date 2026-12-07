@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Service
 public class CotizacionAdapter implements CotizacionPort {
-    public static Queue<Cotizacion> cotizaciones = new ConcurrentLinkedQueue<>();
+    protected static Queue<Cotizacion> cotizaciones = new ConcurrentLinkedQueue<>();
 
     @Override
     public Mono<Cotizacion> guardar(Cotizacion cotizacion) {
