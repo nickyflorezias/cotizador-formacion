@@ -1,9 +1,4 @@
-plugins {
-    id "me.champeau.jmh" version "0.7.3"
-}
-
 dependencies {
     implementation project(':model')
-    jmh 'org.openjdk.jmh:jmh-core:1.37'
-    jmhAnnotationProcessor 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
+    implementation 'io.projectreactor:reactor-core'
 }

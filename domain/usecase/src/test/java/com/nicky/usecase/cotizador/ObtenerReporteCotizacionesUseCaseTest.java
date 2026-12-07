@@ -11,6 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Flux;
+import reactor.test.StepVerifier;
 
 import java.util.List;
 
@@ -29,65 +31,13 @@ class ObtenerReporteCotizacionesUseCaseTest {
     private ObtenerReporteCotizacionesUseCase useCase;
 
     @Test
-    void debeGenerarReporteSecuencial() {
-        List<Cotizacion> cotizaciones = List.of(
-                Ejemplos.cotizacion(22, 2022, "60000000", "61800000"),
-                Ejemplos.cotizacion(50, 2026, "60000000", "61800000"),
-                Ejemplos.cotizacion(40, 2016, "60000000", "61800000")
-        );
-
-        when(cotizacionPort.obtenerTodos())
-                .thenReturn(cotizaciones);
-
-        Resultado<List<ReporteRamoCotizacion>> resultado =
-                useCase.ejecutarSecuencial();
-
-        assertInstanceOf(Resultado.Ok.class, resultado);
-
-        Resultado.Ok<List<ReporteRamoCotizacion>> ok =
-                (Resultado.Ok<List<ReporteRamoCotizacion>>) resultado;
-
-        assertEquals(1, ok.valor().size());
-
-        verify(cotizacionPort).obtenerTodos();
-    }
-
-    @Test
-    void debeGenerarReporteParalelo() {
-        List<Cotizacion> cotizaciones = List.of(
-                Ejemplos.cotizacion(22, 2022, "60000000", "61800000"),
-                Ejemplos.cotizacion(50, 2026, "60000000", "61800000"),
-                Ejemplos.cotizacion(40, 2016, "60000000", "61800000")
-        );
-
-        when(cotizacionPort.obtenerTodos())
-                .thenReturn(cotizaciones);
-
-        Resultado<List<ReporteRamoCotizacion>> resultado =
-                useCase.ejecutarParalelo();
-
-        assertInstanceOf(Resultado.Ok.class, resultado);
-
-        Resultado.Ok<List<ReporteRamoCotizacion>> ok =
-                (Resultado.Ok<List<ReporteRamoCotizacion>>) resultado;
-
-        assertEquals(1, ok.valor().size());
-
-        verify(cotizacionPort).obtenerTodos();
-    }
-
-    @Test
     void debeRetornarListaVaciaCuandoNoHayCotizaciones() {
         when(cotizacionPort.obtenerTodos())
-                .thenReturn(List.of());
+                .thenReturn(Flux.empty());
 
-        Resultado<List<ReporteRamoCotizacion>> resultado =
-                useCase.ejecutarSecuencial();
-
-        Resultado.Ok<List<ReporteRamoCotizacion>> ok =
-                (Resultado.Ok<List<ReporteRamoCotizacion>>) resultado;
-
-        assertTrue(ok.valor().isEmpty());
+        StepVerifier.create(useCase.ejecutar())
+                .expectNextCount(0)
+                .verifyComplete();
     }
 
     @Test
@@ -96,23 +46,15 @@ class ObtenerReporteCotizacionesUseCaseTest {
         Cotizacion vehiculo2 = Ejemplos.cotizacionNoBlindado(60, 2026, "60000000", "61800000");
 
         when(cotizacionPort.obtenerTodos())
-                .thenReturn(List.of(
+                .thenReturn(Flux.just(
                         vehiculo1,
                         vehiculo2
                 ));
 
-        Resultado<List<ReporteRamoCotizacion>> resultado =
-                useCase.ejecutarSecuencial();
-
-        Resultado.Ok<List<ReporteRamoCotizacion>> ok =
-                (Resultado.Ok<List<ReporteRamoCotizacion>>) resultado;
-
-        ReporteRamoCotizacion reporteVehiculos =
-                ok.valor().stream()
-                        .filter(r -> r.ramo() == Ramo.VEHICULOS)
-                        .findFirst()
-                        .orElseThrow();
-
-        assertEquals(Ramo.VEHICULOS, reporteVehiculos.ramo());
+        StepVerifier.create(useCase.ejecutar())
+                .assertNext(reporteRamoCotizacion -> {
+                    assertEquals(Ramo.VEHICULOS, reporteRamoCotizacion.ramo());
+                })
+                .verifyComplete();
     }
 }

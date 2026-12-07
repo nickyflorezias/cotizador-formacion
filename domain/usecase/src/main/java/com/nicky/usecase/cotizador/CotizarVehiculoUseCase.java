@@ -6,6 +6,7 @@ import com.nicky.model.cotizacion.Cotizacion;
 import com.nicky.model.validacion.Resultado;
 import com.nicky.model.validacion.ValidadorCotizacion;
 import com.nicky.model.vehiculo.Vehiculo;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,22 +24,35 @@ public class CotizarVehiculoUseCase {
         this.tasaBase = tasaBase;
     }
 
-    public Resultado<Cotizacion> ejecutar(Cliente cliente, Vehiculo vehiculo, LocalDate fecha) {
+    public Mono<Resultado<Cotizacion>> ejecutar(Cliente cliente, Vehiculo vehiculo, LocalDate fecha) {
         BigDecimal primaBase = vehiculo.valorComercial().multiply(tasaBase);
         Cotizacion inicial = Cotizacion.inicial(cliente, vehiculo, fecha, primaBase);
 
         return validarNoExisteCotizacion(vehiculo)
-                .flatMap(ignored ->
-                        ValidadorCotizacion.validar(inicial)
-                                .map(motorRecargos)
-                                .map(cotizacionPort::guardar)
+                .flatMap(vehiculoResultado ->
+                        switch (vehiculoResultado) {
+                            case Resultado.Error<Vehiculo> error -> Mono.just(Resultado.error(error.motivos()));
+                            case Resultado.Ok<Vehiculo> vehiculoOk -> guardarSiEsValida(inicial);
+                        }
                 );
     }
 
-    private Resultado<Vehiculo> validarNoExisteCotizacion(Vehiculo vehiculo) {
-        return cotizacionPort.buscarPorPlacaVehiculo(vehiculo.placa()).isPresent()
-                ? Resultado.error(List.of(
-                "Ya existe una cotización para la placa " + vehiculo.placa()))
-                : Resultado.ok(vehiculo);
+    private Mono<Resultado<Cotizacion>> guardarSiEsValida(Cotizacion cotizacion) {
+        return switch (ValidadorCotizacion.validar(cotizacion)) {
+            case Resultado.Error<Cotizacion> error -> Mono.just(Resultado.error(error.motivos()));
+
+            case Resultado.Ok<Cotizacion> ok -> cotizacionPort.guardar(
+                            motorRecargos.apply(ok.valor()))
+                    .map(Resultado::ok);
+        };
+    }
+
+    private Mono<Resultado<Vehiculo>> validarNoExisteCotizacion(Vehiculo vehiculo) {
+        return cotizacionPort.buscarPorPlacaVehiculo(vehiculo.placa())
+                .hasElement()
+                .flatMap(existe -> existe
+                        ? Mono.just(Resultado.error(List.of("Ya existe una cotización para la placa " + vehiculo.placa())))
+                        : Mono.just(Resultado.ok(vehiculo))
+                );
     }
 }

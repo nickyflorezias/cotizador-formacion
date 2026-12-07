@@ -6,6 +6,8 @@ import com.nicky.model.cotizacion.ReporteRamoCotizacion;
 import com.nicky.model.cotizacion.ReporteRangoPrima;
 import com.nicky.model.enums.Ramo;
 import com.nicky.model.validacion.Resultado;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Map;
@@ -20,53 +22,31 @@ public class ObtenerReporteCotizacionesUseCase {
         this.cotizacionPort = cotizacionPort;
     }
 
-    public Resultado<List<ReporteRamoCotizacion>> ejecutarSecuencial() {
-        return ejecutar(false);
+    public Flux<ReporteRamoCotizacion> ejecutar() {
+        return cotizacionPort.obtenerTodos()
+                .groupBy(Cotizacion::ramo)
+                .flatMap(grupoRamo ->
+                        generarReporteRangos(grupoRamo)
+                                .map(reportes ->
+                                        new ReporteRamoCotizacion(
+                                                grupoRamo.key(),
+                                                reportes
+                                        ))
+                );
     }
 
-    public Resultado<List<ReporteRamoCotizacion>> ejecutarParalelo() {
-        return ejecutar(true);
+    private Mono<List<ReporteRangoPrima>> generarReporteRangos(
+            Flux<Cotizacion> cotizaciones) {
+
+        return cotizaciones
+                .groupBy(Cotizacion::obtenerRangoPrima)
+                .flatMap(grupo ->
+                        grupo.count()
+                                .map(cantidad ->
+                                        new ReporteRangoPrima(
+                                                grupo.key().name(),
+                                                cantidad.intValue())))
+                .collectList();
     }
 
-    private Resultado<List<ReporteRamoCotizacion>> ejecutar(boolean paralelo) {
-        List<Cotizacion> cotizaciones = cotizacionPort.obtenerTodos();
-
-        Stream<Cotizacion> stream = paralelo
-                ? cotizaciones.parallelStream()
-                : cotizaciones.stream();
-
-        return Resultado.ok(
-                stream.collect(Collectors.groupingBy(Cotizacion::ramo))
-                        .entrySet()
-                        .stream()
-                        .map(this::crearReporteRamo)
-                        .toList()
-        );
-    }
-
-    private ReporteRamoCotizacion crearReporteRamo(
-            Map.Entry<Ramo, List<Cotizacion>> entry) {
-
-        return new ReporteRamoCotizacion(
-                entry.getKey(),
-                generarReporteRangos(entry.getValue().stream())
-        );
-    }
-
-    private List<ReporteRangoPrima> generarReporteRangos(
-            Stream<Cotizacion> stream) {
-
-        return stream
-                .collect(
-                        Collectors.groupingBy(
-                                Cotizacion::obtenerRangoPrima,
-                                Collectors.counting()))
-                .entrySet()
-                .stream()
-                .map(entry ->
-                        new ReporteRangoPrima(
-                                entry.getKey().name(),
-                                entry.getValue().intValue()))
-                .toList();
-    }
 }

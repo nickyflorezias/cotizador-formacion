@@ -3,14 +3,18 @@ package com.nicky.controllers.cotizador;
 import com.nicky.controllers.cotizador.dto.CrearCotizacionDto;
 import com.nicky.model.cliente.Cliente;
 import com.nicky.model.cotizacion.Cotizacion;
+import com.nicky.model.cotizacion.ReporteRamoCotizacion;
 import com.nicky.model.validacion.Resultado;
 import com.nicky.model.vehiculo.Vehiculo;
 import com.nicky.usecase.cotizador.CotizarVehiculoUseCase;
+import com.nicky.usecase.cotizador.ObtenerCotizacionesUseCase;
 import com.nicky.usecase.cotizador.ObtenerReporteCotizacionesUseCase;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 
+import java.util.List;
 import java.util.function.Function;
 
 @RestController
@@ -19,20 +23,37 @@ public class CotizacionController {
 
     private final CotizarVehiculoUseCase cotizarVehiculoUseCase;
     private final ObtenerReporteCotizacionesUseCase obtenerReporteCotizacionesUseCase;
+    private final ObtenerCotizacionesUseCase obtenerCotizacionesUseCase;
 
-    public CotizacionController(CotizarVehiculoUseCase cotizarVehiculoUseCase, ObtenerReporteCotizacionesUseCase obtenerReporteCotizacionesUseCase) {
+    public CotizacionController(CotizarVehiculoUseCase cotizarVehiculoUseCase,
+                                ObtenerReporteCotizacionesUseCase obtenerReporteCotizacionesUseCase,
+                                ObtenerCotizacionesUseCase obtenerCotizacionesUseCase
+    ) {
         this.cotizarVehiculoUseCase = cotizarVehiculoUseCase;
         this.obtenerReporteCotizacionesUseCase = obtenerReporteCotizacionesUseCase;
+        this.obtenerCotizacionesUseCase = obtenerCotizacionesUseCase;
     }
 
-    @GetMapping("/reporte/secuencial")
-    public ResponseEntity<?> obtenerReporteSecuencial() {
-        return ResponseEntity.ok(this.obtenerReporteCotizacionesUseCase.ejecutarSecuencial());
+    @GetMapping("")
+    public ResponseEntity<?> obtenerTodos() {
+        Flux<Cotizacion> cotizacionFlux = this.obtenerCotizacionesUseCase.ejecutar()
+                .log()
+                .take(5);
+
+        // Adaptación temporal para Spring MVC.
+        // Cuando la API migre a WebFlux el controlador devolverá Flux<ReporteRamoCotizacion>.
+        List<Cotizacion> cotizaciones = cotizacionFlux.collectList().block();
+        return ResponseEntity.ok(cotizaciones);
     }
 
-    @GetMapping("/reporte/paralelo")
-    public ResponseEntity<?> obtenerReporteParalelo() {
-        return ResponseEntity.ok(this.obtenerReporteCotizacionesUseCase.ejecutarParalelo());
+    @GetMapping("/reporte")
+    public ResponseEntity<?> obtenerReporte() {
+        Flux<ReporteRamoCotizacion> cotizacionFlux = this.obtenerReporteCotizacionesUseCase.ejecutar();
+
+        // Adaptación temporal para Spring MVC.
+        // Cuando la API migre a WebFlux el controlador devolverá Flux<ReporteRamoCotizacion>.
+        List<ReporteRamoCotizacion> reporteRamoCotizacions = cotizacionFlux.collectList().block();
+        return ResponseEntity.ok(reporteRamoCotizacions);
     }
 
     @PostMapping
@@ -40,7 +61,9 @@ public class CotizacionController {
         Cliente cliente = buscarClientePorCedula.apply(crearCotizacionDto.cedula());
         Vehiculo vehiculo = buscarVehiculoPorPlaca.apply(crearCotizacionDto.placa());
 
-        Resultado<Cotizacion> cotizacionResultado = this.cotizarVehiculoUseCase.ejecutar(cliente, vehiculo, crearCotizacionDto.fecha());
+        // Adaptación temporal para Spring MVC.
+        // Cuando la API migre a WebFlux el controlador devolverá Flux<ReporteRamoCotizacion>.
+        Resultado<Cotizacion> cotizacionResultado = this.cotizarVehiculoUseCase.ejecutar(cliente, vehiculo, crearCotizacionDto.fecha()).block();
         if (cotizacionResultado instanceof Resultado.Ok<Cotizacion>) {
 
             System.out.println("PRIMA TOTAL = " + ((Resultado.Ok<Cotizacion>) cotizacionResultado).valor().obtenerPrimaTotal());
@@ -53,13 +76,7 @@ public class CotizacionController {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
     }
 
-    private final Function<String, Cliente> buscarClientePorCedula = (cedula) -> DataController.clientes.stream()
-            .filter(c -> c.cedula().equals(cedula))
-            .findFirst()
-            .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+    private final Function<String, Cliente> buscarClientePorCedula = (cedula) -> DataController.clientes.stream().filter(c -> c.cedula().equals(cedula)).findFirst().orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-    private final Function<String, Vehiculo> buscarVehiculoPorPlaca = (placa) -> DataController.vehiculos.stream()
-            .filter(v -> v.placa().equals(placa))
-            .findFirst()
-            .orElseThrow(() -> new RuntimeException("Vehiculo no encontrado"));
+    private final Function<String, Vehiculo> buscarVehiculoPorPlaca = (placa) -> DataController.vehiculos.stream().filter(v -> v.placa().equals(placa)).findFirst().orElseThrow(() -> new RuntimeException("Vehiculo no encontrado"));
 }

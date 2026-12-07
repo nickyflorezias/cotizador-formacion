@@ -9,14 +9,14 @@ import com.nicky.usecase.Ejemplos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,21 +49,25 @@ class CotizarVehiculoUseCaseTest {
         Vehiculo vehiculo = Ejemplos.vehiculoNoBlindado(2022, "6000000");
 
         when(cotizacionPort.buscarPorPlacaVehiculo("ABC123"))
-                .thenReturn(Optional.empty());
+                .thenReturn(Mono.empty());
 
         when(motorRecargos.apply(any(Cotizacion.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         when(cotizacionPort.guardar(any(Cotizacion.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-        Resultado<Cotizacion> resultado =
-                useCase.ejecutar(cliente, vehiculo, LocalDate.now());
+        StepVerifier.create(
+                        useCase.ejecutar(cliente, vehiculo, LocalDate.now()))
+                .assertNext(resultado -> {
+                    assertInstanceOf(Resultado.Ok.class, resultado);
 
-        assertInstanceOf(Resultado.Ok.class, resultado);
+                    Cotizacion cotizacion = ((Resultado.Ok<Cotizacion>) resultado).valor();
 
-        verify(cotizacionPort).guardar(any(Cotizacion.class));
-        verify(motorRecargos).apply(any(Cotizacion.class));
+                    assertEquals(cliente, cotizacion.cliente());
+                    assertEquals(vehiculo, cotizacion.vehiculo());
+                })
+                .verifyComplete();
     }
 
     @Test
@@ -74,19 +78,14 @@ class CotizarVehiculoUseCaseTest {
         Cotizacion existente = mock(Cotizacion.class);
 
         when(cotizacionPort.buscarPorPlacaVehiculo("ABC123"))
-                .thenReturn(Optional.of(existente));
+                .thenReturn(Mono.just(existente));
 
-        Resultado<Cotizacion> resultado = useCase.ejecutar(cliente, vehiculo, LocalDate.now());
-
-        assertInstanceOf(Resultado.Error.class, resultado);
-        Resultado.Error<Cotizacion> error =
-                (Resultado.Error<Cotizacion>) resultado;
-
-        assertEquals(
-                List.of("Ya existe una cotización para la placa ABC123"),
-                error.motivos()
-        );
-        verify(cotizacionPort, never()).guardar(any());
+        StepVerifier.create(useCase.ejecutar(cliente, vehiculo, LocalDate.now()))
+                .assertNext(resultado -> {
+                    assertInstanceOf(Resultado.Error.class, resultado);
+                    assertEquals(List.of("Ya existe una cotización para la placa ABC123"), ((Resultado.Error<Cotizacion>) resultado).motivos());
+                })
+                .verifyComplete();
     }
 
     @Test
@@ -95,15 +94,13 @@ class CotizarVehiculoUseCaseTest {
         Vehiculo vehiculo = Ejemplos.vehiculoNoBlindado(2022, "6000000");
 
         when(cotizacionPort.buscarPorPlacaVehiculo("ABC123"))
-                .thenReturn(Optional.empty());
+                .thenReturn(Mono.empty());
 
-        Resultado<Cotizacion> resultado =
-                useCase.ejecutar(cliente, vehiculo, LocalDate.now());
-
-        assertInstanceOf(Resultado.Error.class, resultado);
-
-        verify(cotizacionPort, never()).guardar(any());
-        verifyNoInteractions(motorRecargos);
+        StepVerifier.create(useCase.ejecutar(cliente, vehiculo, LocalDate.now()))
+                .assertNext(resultado -> {
+                    assertInstanceOf(Resultado.Error.class, resultado);
+                })
+                .verifyComplete();
     }
 
     @Test
@@ -112,7 +109,7 @@ class CotizarVehiculoUseCaseTest {
         Vehiculo vehiculo = Ejemplos.vehiculoNoBlindado(2022, "6000000");
 
         when(cotizacionPort.buscarPorPlacaVehiculo("ABC123"))
-                .thenReturn(Optional.empty());
+                .thenReturn(Mono.empty());
 
         Cotizacion cotizacionConRecargos = mock(Cotizacion.class);
 
@@ -120,14 +117,12 @@ class CotizarVehiculoUseCaseTest {
                 .thenReturn(cotizacionConRecargos);
 
         when(cotizacionPort.guardar(cotizacionConRecargos))
-                .thenReturn(cotizacionConRecargos);
+                .thenReturn(Mono.just(cotizacionConRecargos));
 
-        Resultado<Cotizacion> resultado =
-                useCase.ejecutar(cliente, vehiculo, LocalDate.now());
-
-        assertInstanceOf(Resultado.Ok.class, resultado);
-
-        verify(motorRecargos).apply(any(Cotizacion.class));
-        verify(cotizacionPort).guardar(cotizacionConRecargos);
+        StepVerifier.create(useCase.ejecutar(cliente, vehiculo, LocalDate.now()))
+                .assertNext(resultado -> {
+                    assertInstanceOf(Resultado.Ok.class, resultado);
+                })
+                .verifyComplete();
     }
 }

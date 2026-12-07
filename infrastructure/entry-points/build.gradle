@@ -1,7 +1,8 @@
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation project(':usecase')
     implementation project(':model')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'io.projectreactor:reactor-core'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 }
