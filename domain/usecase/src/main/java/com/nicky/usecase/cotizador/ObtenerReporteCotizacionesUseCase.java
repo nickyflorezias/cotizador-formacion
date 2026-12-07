@@ -4,15 +4,10 @@ import com.nicky.gateway.CotizacionPort;
 import com.nicky.model.cotizacion.Cotizacion;
 import com.nicky.model.cotizacion.ReporteRamoCotizacion;
 import com.nicky.model.cotizacion.ReporteRangoPrima;
-import com.nicky.model.enums.Ramo;
-import com.nicky.model.validacion.Resultado;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class ObtenerReporteCotizacionesUseCase {
 

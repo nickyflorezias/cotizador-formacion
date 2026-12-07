@@ -64,16 +64,13 @@ public class CotizacionController {
         // Adaptación temporal para Spring MVC.
         // Cuando la API migre a WebFlux el controlador devolverá Flux<ReporteRamoCotizacion>.
         Resultado<Cotizacion> cotizacionResultado = this.cotizarVehiculoUseCase.ejecutar(cliente, vehiculo, crearCotizacionDto.fecha()).block();
-        if (cotizacionResultado instanceof Resultado.Ok<Cotizacion>) {
 
-            System.out.println("PRIMA TOTAL = " + ((Resultado.Ok<Cotizacion>) cotizacionResultado).valor().obtenerPrimaTotal());
-            System.out.println("AJUSTES TOTAL = " + ((Resultado.Ok<Cotizacion>) cotizacionResultado).valor().obtenerTotalAjustes());
-            System.out.println("RANGO PRIMA = " + ((Resultado.Ok<Cotizacion>) cotizacionResultado).valor().obtenerRangoPrima());
-
-            return ResponseEntity.status(HttpStatus.OK).body(((Resultado.Ok<Cotizacion>) cotizacionResultado).valor());
-        }
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        assert cotizacionResultado != null;
+        return switch (cotizacionResultado) {
+            case Resultado.Ok<Cotizacion> cotizacionOk ->
+                    ResponseEntity.status(HttpStatus.OK).body(cotizacionOk.valor());
+            case Resultado.Error<Cotizacion> error -> ResponseEntity.status(HttpStatus.CONFLICT).body(error.motivos());
+        };
     }
 
     private final Function<String, Cliente> buscarClientePorCedula = (cedula) -> DataController.clientes.stream().filter(c -> c.cedula().equals(cedula)).findFirst().orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
