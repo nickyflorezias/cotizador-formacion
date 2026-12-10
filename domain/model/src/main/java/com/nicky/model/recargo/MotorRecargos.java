@@ -12,8 +12,4 @@ public class MotorRecargos {
     public static Function<Cotizacion, Cotizacion> componer(List<Function<Cotizacion, Cotizacion>> reglas) {
         return reglas.stream().reduce(Function.identity(), Function::andThen);
     }
-
-    public static Function<Cotizacion, Cotizacion> estandar() {
-        return componer(List.of(Recargos.CONDUCTOR_JOVEN, Recargos.VALOR_ALTO, Recargos.VEHICULO_ANTIGUO, Recargos.VEHICULO_BLINDADO));
-    }
 }

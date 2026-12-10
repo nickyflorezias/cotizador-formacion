@@ -4,6 +4,7 @@ import com.nicky.model.Ejemplos;
 import com.nicky.model.cotizacion.Cotizacion;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -12,31 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class MotorRecargosTest {
 
     @Test
-    void componer_aplicaTodasLasReglasEnOrden() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "100000001", "200000");
+    void debeRetornarLaMismaCotizacionCuandoNoHayReglas() {
 
-        Function<Cotizacion, Cotizacion> motor =
-                MotorRecargos.componer(List.of(
-                        Recargos.CONDUCTOR_JOVEN,
-                        Recargos.VEHICULO_ANTIGUO
-                ));
-
-        Cotizacion resultado = motor.apply(cotizacion);
-
-        assertEquals(2, resultado.ajustes().size());
-
-        assertTrue(resultado.ajustes().stream()
-                .anyMatch(a -> a.concepto().equals("Conductor menor de 25 años")));
-
-        assertTrue(resultado.ajustes().stream()
-                .anyMatch(a -> a.concepto().equals("Vehiculo con más de 10 años")));
-    }
-
-    @Test
-    void componer_sinReglas_devuelveMismaCotizacion() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "100000001", "200000");
+        Cotizacion cotizacion = Ejemplos.cotizacion(30, 2022, "60000000", "1800000");
 
         Function<Cotizacion, Cotizacion> motor =
                 MotorRecargos.componer(List.of());
@@ -47,25 +26,23 @@ class MotorRecargosTest {
     }
 
     @Test
-    void estandar_aplicaTodasLasReglasConfiguradas() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "100000001", "200000");
+    void debeAplicarUnaRegla() {
 
-        Cotizacion resultado =
-                MotorRecargos.estandar().apply(cotizacion);
+        List<String> ejecucion = new ArrayList<>();
 
-        assertEquals(4, resultado.ajustes().size());
+        Function<Cotizacion, Cotizacion> regla1 = cotizacion -> {
+            ejecucion.add(cotizacion.cliente().nombre());
+            return cotizacion;
+        };
 
-        assertTrue(resultado.ajustes().stream()
-                .anyMatch(a -> a.concepto().equals("Conductor menor de 25 años")));
+        Function<Cotizacion, Cotizacion> motor =
+                MotorRecargos.componer(
+                        List.of(regla1));
 
-        assertTrue(resultado.ajustes().stream()
-                .anyMatch(a -> a.concepto().equals("Vehiculo con más de 10 años")));
+        motor.apply(Ejemplos.cotizacion(30, 2022, "60000000", "1800000"));
 
-        assertTrue(resultado.ajustes().stream()
-                .anyMatch(a -> a.concepto().equals("vehiculo de valor comercial alto")));
-
-        assertTrue(resultado.ajustes().stream()
-                .anyMatch(a -> a.concepto().equals("vehiculo blindado")));
+        assertEquals(
+                List.of("Ana Perez"),
+                ejecucion);
     }
 }

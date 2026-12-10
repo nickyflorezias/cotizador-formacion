@@ -23,7 +23,8 @@ class ValidadorCotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
 
         Resultado<Cotizacion> resultado = ValidadorCotizacion.validar(cotizacion);
@@ -46,7 +47,8 @@ class ValidadorCotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
 
         Resultado<Cotizacion> resultado = ValidadorCotizacion.validar(cotizacion);
@@ -68,7 +70,8 @@ class ValidadorCotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
 
         Resultado<Cotizacion> resultado = ValidadorCotizacion.validar(cotizacion);
@@ -90,7 +93,8 @@ class ValidadorCotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
         Resultado<Cotizacion> resultado = ValidadorCotizacion.validar(cotizacion);
 
@@ -114,7 +118,8 @@ class ValidadorCotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
 
         ReglaValidacion regla = ReglaValidacion.rechazarSi(
@@ -142,7 +147,8 @@ class ValidadorCotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
 
         Resultado<Cotizacion> resultado =

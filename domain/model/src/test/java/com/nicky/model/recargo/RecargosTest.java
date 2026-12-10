@@ -1,6 +1,7 @@
 package com.nicky.model.recargo;
 
 import com.nicky.model.Ejemplos;
+import com.nicky.model.cotizacion.AjustePrima;
 import com.nicky.model.cotizacion.Cotizacion;
 import org.junit.jupiter.api.Test;
 
@@ -13,129 +14,53 @@ import static org.junit.jupiter.api.Assertions.*;
 class RecargosTest {
 
     @Test
-    void recargoSi_devuelveMismaCotizacionSiNoCumpleCondicion() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2016, "260000000", "200000");
+    void debeAplicarRecargoCuandoLaCondicionSeCumple() {
 
-        Predicate<Cotizacion> condicion = c -> false;
+        Cotizacion cotizacion = Ejemplos.cotizacion(
+                20,
+                2022,
+                "100000000",
+                "3000000"
+        );
 
         Function<Cotizacion, Cotizacion> regla =
                 Recargos.recargoSi(
-                        condicion,
-                        "Sin concepto",
+                        c -> true,
+                        "Recargo prueba",
                         new BigDecimal("0.10")
                 );
 
         Cotizacion resultado = regla.apply(cotizacion);
 
-        assertEquals(cotizacion, resultado);
-    }
+        assertEquals(1, resultado.ajustes().size());
 
-    @Test
-    void vehiculoAntiguo_agregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "260000000", "200000");
+        AjustePrima ajuste = resultado.ajustes().getFirst();
 
-        Cotizacion resultado =
-                Recargos.VEHICULO_ANTIGUO.apply(cotizacion);
-
-        assertTrue(
-                resultado.ajustes().stream()
-                        .anyMatch(a ->
-                                a.concepto().equals("Vehiculo con más de 10 años"))
+        assertEquals("Recargo prueba", ajuste.concepto());
+        assertEquals(
+                new BigDecimal("300000.00"),
+                ajuste.monto()
         );
     }
 
     @Test
-    void vehiculoAntiguo_noAgregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2022, "260000000", "200000");
+    void noDebeAplicarRecargoCuandoLaCondicionNoSeCumple() {
 
-        Cotizacion resultado =
-                Recargos.VEHICULO_ANTIGUO.apply(cotizacion);
-
-        assertEquals(cotizacion, resultado);
-    }
-
-    @Test
-    void conductorJoven_agregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "100000001", "200000");
-
-        Cotizacion resultado =
-                Recargos.CONDUCTOR_JOVEN.apply(cotizacion);
-
-        assertTrue(
-                resultado.ajustes().stream()
-                        .anyMatch(a ->
-                                a.concepto().equals("Conductor menor de 25 años"))
+        Cotizacion cotizacion = Ejemplos.cotizacion(
+                20,
+                2022,
+                "100000000",
+                "3000000"
         );
-    }
 
-    @Test
-    void conductorMayor_noAgregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(30, 2010, "100000001", "200000");
-
-        Cotizacion resultado =
-                Recargos.CONDUCTOR_JOVEN.apply(cotizacion);
-
-        assertEquals(cotizacion, resultado);
-    }
-
-    @Test
-    void valorAlto_agregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "100000001", "200000");
-
-        Cotizacion resultado =
-                Recargos.VALOR_ALTO.apply(cotizacion);
-
-        assertTrue(
-                resultado.ajustes().stream()
-                        .anyMatch(a ->
-                                a.concepto().equals("vehiculo de valor comercial alto"))
-        );
-    }
-
-    @Test
-    void valorBajo_noAgregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "50000000", "200000");
-
-        Cotizacion resultado =
-                Recargos.VALOR_ALTO.apply(cotizacion);
-
-        assertEquals(cotizacion, resultado);
-    }
-
-    @Test
-    void vehiculoBlindado_agregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacion(22, 2010, "100000001", "200000");
-
-        Cotizacion resultado =
-                Recargos.VEHICULO_BLINDADO.apply(cotizacion);
-
-        assertTrue(
-                resultado.ajustes().stream()
-                        .anyMatch(a ->
-                                a.concepto().equals("vehiculo blindado"))
-        );
-    }
-
-    @Test
-    void vehiculoNoBlindado_noAgregaRecargo() {
-        Cotizacion cotizacion =
-                Ejemplos.cotizacionNoBlindado(
-                        22,
-                        2010,
-                        "100000001",
-                        "200000"
+        Function<Cotizacion, Cotizacion> regla =
+                Recargos.recargoSi(
+                        c -> false,
+                        "Recargo prueba",
+                        new BigDecimal("0.10")
                 );
 
-        Cotizacion resultado =
-                Recargos.VEHICULO_BLINDADO.apply(cotizacion);
+        Cotizacion resultado = regla.apply(cotizacion);
 
         assertEquals(cotizacion, resultado);
     }

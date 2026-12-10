@@ -20,7 +20,8 @@ public record Cotizacion(
         LocalDate fecha,
         BigDecimal primaBase,
         List<AjustePrima> ajustes,
-        Ramo ramo
+        Ramo ramo,
+        Long aseguradoraId
 ) {
 
     private static final BigDecimal LIMITE_BAJA =
@@ -35,13 +36,13 @@ public record Cotizacion(
         ajustes = List.copyOf(obligatorio(ajustes, "ajustes"));
     }
 
-    public static Cotizacion inicial(Cliente cliente, Vehiculo vehiculo, LocalDate fecha, BigDecimal primaBase) {
-        return new Cotizacion(cliente, vehiculo, fecha, primaBase, List.of(), Ramo.VEHICULOS);
+    public static Cotizacion inicial(Cliente cliente, Vehiculo vehiculo, LocalDate fecha, BigDecimal primaBase, Long aseguradoraId) {
+        return new Cotizacion(cliente, vehiculo, fecha, primaBase, List.of(), Ramo.VEHICULOS, aseguradoraId);
     }
 
     public Cotizacion conAjuste(AjustePrima ajuste) {
         List<AjustePrima> nuevos = Stream.concat(ajustes.stream(), Stream.of(obligatorio(ajuste, "ajuste"))).toList();
-        return new Cotizacion(cliente, vehiculo, fecha, primaBase, nuevos, ramo);
+        return new Cotizacion(cliente, vehiculo, fecha, primaBase, nuevos, ramo, aseguradoraId);
     }
 
     public int edadCliente() {
@@ -74,17 +75,5 @@ public record Cotizacion(
         }
 
         return RangoPrima.ALTA;
-    }
-
-    @Override
-    public String toString() {
-        return "Cotizacion{" +
-                "cliente=" + cliente +
-                ", vehiculo=" + vehiculo +
-                ", fecha=" + fecha +
-                ", primaBase=" + primaBase +
-                ", ajustes=" + ajustes +
-                ", ramo=" + ramo +
-                '}';
     }
 }

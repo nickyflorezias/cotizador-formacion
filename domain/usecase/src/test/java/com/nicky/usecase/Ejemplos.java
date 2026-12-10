@@ -34,7 +34,8 @@ public final class Ejemplos {
                 clienteDeEdad(edadCliente),
                 vehiculo(anioVehiculo, valorComercial),
                 HOY,
-                new BigDecimal(primaBase)
+                new BigDecimal(primaBase),
+                1L
         );
     }
 
@@ -43,7 +44,8 @@ public final class Ejemplos {
                 clienteDeEdad(edadCliente),
                 vehiculoNoBlindado(anioVehiculo, valorComercial),
                 HOY,
-                new BigDecimal(primaBase)
+                new BigDecimal(primaBase),
+                1L
         );
     }
 }

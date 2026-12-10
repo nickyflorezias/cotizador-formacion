@@ -1,6 +1,7 @@
 package com.nicky.config;
 
 import com.nicky.cotizacion.CotizacionAdapter;
+import com.nicky.cotizacion.TarifarioAdapter;
 import com.nicky.model.recargo.MotorRecargos;
 import com.nicky.usecase.cotizador.CotizarVehiculoUseCase;
 import com.nicky.usecase.cotizador.ObtenerCotizacionesUseCase;
@@ -12,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
-    public CotizarVehiculoUseCase cotizarVehiculoUseCase(CotizadorProperties properties) {
-        return new CotizarVehiculoUseCase(MotorRecargos.estandar(), new CotizacionAdapter(), properties.tasaBase());
+    public CotizarVehiculoUseCase cotizarVehiculoUseCase() {
+        return new CotizarVehiculoUseCase(new CotizacionAdapter(), new TarifarioAdapter());
     }
 
     @Bean

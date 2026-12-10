@@ -23,7 +23,8 @@ public class CotizacionTest {
                 new AjustePrima("Vehiculo blindado", new BigDecimal(70000)),
                 new AjustePrima("Vehiculo nuevo", new BigDecimal(120000))
         ),
-                Ramo.VEHICULOS
+                Ramo.VEHICULOS,
+                1L
         );
     }
 
@@ -51,13 +52,13 @@ public class CotizacionTest {
 
     @Test
     public void obtenerRangoPrimaDevuelveElRangoSegunLaPrimaBaja() {
-        Cotizacion cotizacionBaja = Cotizacion.inicial(Ejemplos.clienteDeEdad(22), Ejemplos.vehiculo(2022, "500000"), LocalDate.now(), new BigDecimal(515000));
+        Cotizacion cotizacionBaja = Cotizacion.inicial(Ejemplos.clienteDeEdad(22), Ejemplos.vehiculo(2022, "500000"), LocalDate.now(), new BigDecimal(515000), 1L);
         assertEquals(RangoPrima.BAJA, cotizacionBaja.obtenerRangoPrima());
     }
 
     @Test
     public void obtenerRangoPrimaDevuelveElRangoSegunLaPrimaMedia() {
-        Cotizacion cotizacionMedia = Cotizacion.inicial(Ejemplos.clienteDeEdad(22), Ejemplos.vehiculo(2022, "2000000"), LocalDate.now(), new BigDecimal(2060000));
+        Cotizacion cotizacionMedia = Cotizacion.inicial(Ejemplos.clienteDeEdad(22), Ejemplos.vehiculo(2022, "2000000"), LocalDate.now(), new BigDecimal(2060000), 1L);
         assertEquals(RangoPrima.MEDIA, cotizacionMedia.obtenerRangoPrima());
     }
 }
