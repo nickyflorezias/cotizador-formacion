@@ -18,18 +18,4 @@ public class FixesService {
             return "OK";
         }).subscribeOn(Schedulers.boundedElastic());
     }
-
-    public Mono<String> leerArchivo() {
-        return Mono.fromSupplier(() ->
-                {
-                    try {
-                        return Files.readString(
-                                Path.of("../cotizacion.txt"));
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                })
-                .subscribeOn(
-                        Schedulers.boundedElastic());
-    }
 }

@@ -12,6 +12,7 @@ include ':usecase'
 include ':entry-points'
 include ':datalocal-adapter'
 include ':reactor-lab'
+include ':masive-pressure-lab'
 
 project(':app-service').projectDir = file('./applications/app-service')
 project(':model').projectDir = file('./domain/model')
@@ -19,3 +20,4 @@ project(':usecase').projectDir = file('./domain/usecase')
 project(':entry-points').projectDir = file('./infrastructure/entry-points')
 project(':datalocal-adapter').projectDir = file('./infrastructure/driven-adapters/datalocal-adapter')
 project(':reactor-lab').projectDir = file('./lab/reactor-lab')
+project(':masive-pressure-lab').projectDir = file('./lab/masive-pressure-lab')

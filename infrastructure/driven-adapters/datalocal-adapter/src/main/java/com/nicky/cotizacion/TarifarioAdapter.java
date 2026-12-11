@@ -43,7 +43,7 @@ public class TarifarioAdapter implements TarifadorPort {
         );
 
         this.mundial = new Aseguradora(
-                3L, "Mundial", new BigDecimal("0.01"), List.of(
+                3L, "Mundial", new BigDecimal("0.03"), List.of(
                 new ReglaRecargo(Criterio.CONDUCTOR_JOVEN, new BigDecimal("25"), new BigDecimal("0.15")),
                 new ReglaRecargo(Criterio.VALOR_ALTO, new BigDecimal("10000000"), new BigDecimal("0.1"))
         )

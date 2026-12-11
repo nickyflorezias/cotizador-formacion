@@ -16,6 +16,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Function;
 
@@ -59,7 +61,7 @@ public class CotizacionController {
     }
 
     @PostMapping
-    public ResponseEntity<Object> execute(@RequestBody CrearCotizacionDto crearCotizacionDto) {
+    public ResponseEntity<Object> crearCotizacion(@RequestBody CrearCotizacionDto crearCotizacionDto) {
         Cliente cliente = buscarClientePorCedula.apply(crearCotizacionDto.cedula());
         Vehiculo vehiculo = buscarVehiculoPorPlaca.apply(crearCotizacionDto.placa());
 
@@ -88,6 +90,43 @@ public class CotizacionController {
                 .block();
 
         return "ok";
+    }
+
+    @PostMapping("/masive-cotizaciones")
+    public ResponseEntity<Object> ejecutarMasivamenteCotizaciones() {
+        // Adaptación temporal para Spring MVC.
+        // Cuando la API migre a WebFlux el controlador devolverá Flux<ReporteRamoCotizacion>.
+        List<Resultado<Cotizacion>> cotizacionResultado = Flux.range(1, 100_000)
+                .flatMap(i -> this.cotizarVehiculoUseCase.ejecutar(
+                        new Cliente(
+                                String.format("%06d", i),
+                                "Cliente " + i,
+                                LocalDate.of(1990, 1, 1)
+                        ),
+                        new Vehiculo(
+                                generarPlaca(i),
+                                "Mazda",
+                                2022,
+                                new BigDecimal("60000000"),
+                                false
+                        ),
+                        LocalDate.now()
+                )).toStream().toList();
+
+
+        return ResponseEntity.ok(cotizacionResultado);
+    }
+
+    private String generarPlaca(int numero) {
+        char primera = (char) ('A' + (numero / 676) % 26);
+        char segunda = (char) ('A' + (numero / 26) % 26);
+        char tercera = (char) ('A' + numero % 26);
+
+        return String.format("%c%c%c%03d",
+                primera,
+                segunda,
+                tercera,
+                numero % 1000);
     }
 
     private final Function<String, Cliente> buscarClientePorCedula = cedula -> DataController.clientes.stream().filter(c -> c.cedula().equals(cedula)).findFirst().orElseThrow(() -> new RuntimeException("Cliente no encontrado"));

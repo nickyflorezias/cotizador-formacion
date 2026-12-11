@@ -41,3 +41,23 @@ Se desarrollaron endpoints REST en la capa de infraestructura con el fin de expo
 
 ### Contrato en casos de uso
 Se mantiene el envoltorio Resultado dentro de Mono para separar los errores técnicos (gestionados por el flujo reactivo) de los fallos esperados de reglas de negocio, evitando el uso de excepciones como control de flujo.
+
+### Módulo lab
+
+Se crearon dos nuevos módulos *:reactor-lab* y *:masive-pressure-lab* para poder realizar las pruebas de ejecución bloquante con BlockHound y crear la demostración de Procesar un lote de 100.000 cotizaciones como lo indica para el día 4 y 5.
+
+### Adapter
+Se decidió crear el *TarifarioAdapter* dentro de mi Driven Adapter local para simular información creada manualmente sin necesidad de conectar una fuente de datos externa, el cual facilita la simulación del fallo del tarifario de un 30% con su backoff exponencial para que vaya aumentando el tiempo de los reitentos, además se decidió que el tipo de retorno cuando agotó el limite de reintentos y continua fallando con respuesta degradada *Mono.empty()* para permitir continuar el flujo con el resto de las aseguradoras para no cortar el flujo.
+
+### Dominio
+
+Se decidió cambiar el dominio de las cotizaciones añadiendo la aseguradora, el negocio cambió para añadir la entidad **Aseguradora** la cual tiene propiedades personalizadas como la tasa del valor comercial del vehiculo para calcular su primaBase; además cada aseguradora tiene su precio de recargos independientes y puede tener menos o más recargos que otras aseguradoras.
+
+#### Recargos
+
+Se decidió que la lista de recargos ya exista dentro de la aplicación pero con valores personalizados, lo único que se queda fijo es el concepto y su validación (lambda) la cual ya está definida en el Enum de **CRITERIO**, permitiendo así la expansión sin modificación, en caso de añadir un nuevo recargo es necesario un nuevo despliegue, se hizo así debido a que la lista de recargos no es muy variable y se definió según reglas de negocio.
+
+### Controller
+Se creó un endpoint en el controlador de Cotizaciones */masive-cotizaciones* el cual cotiza 100_000 cotizaciones siguiendo todo el flujo de la aplicación buscando por cada una la mejor aseguradora para su vehiculo.
+
+NOTA: Es necesario comentar la validación de BlockHound para ejecutar ese endpoint debido a que el controlador aún no usa Reactor (WebFlux) por lo tanto se hizo de forma bloqueando conviertiendo el flujo Flux<> en List<>.

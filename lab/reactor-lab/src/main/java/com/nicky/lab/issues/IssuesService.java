@@ -17,16 +17,4 @@ public class IssuesService {
             return "Ok";
         });
     }
-
-    public Mono<String> leerArchivo() {
-        return Mono.fromSupplier(() ->
-        {
-            try {
-                return Files.readString(
-                        Path.of("../cotizacion.txt"));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
-    }
 }
