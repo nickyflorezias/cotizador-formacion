@@ -1,0 +1,15 @@
+dependencies {
+    implementation 'io.projectreactor:reactor-core'
+
+    testImplementation 'io.projectreactor:reactor-test'
+    testImplementation 'io.projectreactor.tools:blockhound:1.0.11.RELEASE'
+}
+
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+
+    jvmArgs(
+            "-XX:+AllowRedefinitionToAddDeleteMethods"
+    )
+}

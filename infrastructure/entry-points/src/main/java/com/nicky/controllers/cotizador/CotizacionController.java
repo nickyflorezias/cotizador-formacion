@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
 import java.util.function.Function;
@@ -70,6 +72,22 @@ public class CotizacionController {
             case Resultado.Ok<Cotizacion>(var valor) -> ResponseEntity.status(HttpStatus.OK).body(valor);
             case Resultado.Error<Cotizacion>(var motivos) -> ResponseEntity.status(HttpStatus.CONFLICT).body(motivos);
         };
+    }
+
+    @GetMapping("/test-blockhound")
+    public String test() {
+
+        Mono.fromRunnable(() -> {
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+                .subscribeOn(Schedulers.parallel())
+                .block();
+
+        return "ok";
     }
 
     private final Function<String, Cliente> buscarClientePorCedula = cedula -> DataController.clientes.stream().filter(c -> c.cedula().equals(cedula)).findFirst().orElseThrow(() -> new RuntimeException("Cliente no encontrado"));

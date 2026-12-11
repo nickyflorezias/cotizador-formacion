@@ -8,6 +8,7 @@ import com.nicky.model.enums.Ramo;
 import com.nicky.model.validacion.Resultado;
 import com.nicky.model.vehiculo.Vehiculo;
 import com.nicky.usecase.Ejemplos;
+import com.nicky.usecase.ReactorTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class CotizarVehiculoUseCaseTest {
+class CotizarVehiculoUseCaseTest extends ReactorTest {
 
     @Mock
     private CotizacionPort cotizacionPort;

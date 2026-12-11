@@ -2,6 +2,7 @@ package com.nicky.usecase.cotizador;
 
 import com.nicky.gateway.CotizacionPort;
 import com.nicky.usecase.Ejemplos;
+import com.nicky.usecase.ReactorTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +14,7 @@ import reactor.test.StepVerifier;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class ObtenerCotizacionesUseCaseTest {
+class ObtenerCotizacionesUseCaseTest extends ReactorTest {
 
     @Mock
     private CotizacionPort cotizacionPort;

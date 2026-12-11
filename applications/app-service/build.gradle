@@ -3,11 +3,19 @@ plugins {
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation project(':usecase')
     implementation project(':model')
     implementation project(':entry-points')
     implementation project(':datalocal-adapter')
 
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation "io.projectreactor.tools:blockhound:1.0.11.RELEASE"
+
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}
+
+bootRun {
+    jvmArgs(
+            "-XX:+AllowRedefinitionToAddDeleteMethods"
+    )
 }

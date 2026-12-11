@@ -6,6 +6,7 @@ import com.nicky.model.cotizacion.ReporteRamoCotizacion;
 import com.nicky.model.enums.Ramo;
 import com.nicky.model.validacion.Resultado;
 import com.nicky.usecase.Ejemplos;
+import com.nicky.usecase.ReactorTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,7 +23,7 @@ import static org.mockito.Mockito.verify;
 
 
 @ExtendWith(MockitoExtension.class)
-class ObtenerReporteCotizacionesUseCaseTest {
+class ObtenerReporteCotizacionesUseCaseTest extends ReactorTest {
 
     @Mock
     private CotizacionPort cotizacionPort;

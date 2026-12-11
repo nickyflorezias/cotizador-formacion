@@ -1,10 +1,11 @@
 package com.nicky.usecase.cotizador;
 
+import com.nicky.usecase.ReactorTest;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class TipoReporteTest {
+class TipoReporteTest extends ReactorTest {
 
     @Test
     void debeContenerValoresEsperados() {
